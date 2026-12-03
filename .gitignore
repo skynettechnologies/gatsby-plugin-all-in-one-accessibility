@@ -1,24 +1,2 @@
-# possible output files from local builds
-gatsby-browser.js
-gatsby-node.js
-gatsby-ssr.js
-.env
-# gatsby files
-.cache/
-public
-
-node_modules
-
-# Them lockfiles
-yarn.lock
-package-lock.json
-
-# Output of 'npm pack'
+node_modules/
 *.tgz
-
-*.DS_Store
-
-yarn-error.log
-
-# Finally, whitelist all .js files in the src/ directory
-!src/*.js

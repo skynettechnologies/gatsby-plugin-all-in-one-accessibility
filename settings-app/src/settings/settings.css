@@ -1,0 +1,730 @@
+/**
+ * All in One Accessibility settings page (Gatsby plugin)
+ *
+ * The stylesheet of the All in One Accessibility settings page (assets/css in the
+ * PHP / TypeScript versions), merged into one file and scoped to #aioa-settings, as in
+ * the Framer plugin.
+ * Sections keep the original file names: tokens, base, components, banners,
+ * settings, tabs, paid, score, responsive.
+ */
+
+/* ===== tokens.css ===== */
+
+/**
+ * All in One Accessibility settings
+ * tokens.css
+ *
+ * Colors, shapes and the control height for the light and the dark theme.
+ * Dark mode applies when data-theme="dark" is set on #aioa-settings (theme toggle,
+ * or the system setting until the admin picks one; see SettingsPage.tsx).
+ */
+#aioa-settings {
+  /* Brand */
+  --brand: #420083;
+  --widget-color: #420083;      /* chosen widget color, set by SettingsPage.tsx */
+
+  /* Surfaces and text */
+  --bg: #f4f4f6;
+  --surface: #ffffff;
+  --surface-2: #f7f7f9;         /* light fill: sub panels, field add-ons */
+  --border: #dcdce2;
+  --border-strong: #b9b9c3;
+  --text: #1f1f24;
+  --muted: #5f5f6b;
+  --link: #420083;
+
+  /* Selection and focus */
+  --accent: #420083;
+  --accent-soft: #f3eefa;
+  --focus: #6d28d9;
+
+  /* Primary button */
+  --btn-primary: #420083;
+  --btn-primary-hover: #33006a;
+
+  /* Status */
+  --success: #15803d;
+  --success-soft: #e8f5ec;
+  --warning: #b45309;
+  --warning-soft: #fdf3e2;
+  --danger: #b42318;
+
+  /* Shape: one radius for blocks, a smaller one for things inside them */
+  --radius: 10px;               /* cards, notices, save bar, toasts */
+  --radius-sm: 7px;             /* buttons, inputs, options */
+
+  /* Height of buttons, inputs and the color swatch */
+  --control-h: 42px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .05);
+
+  /* White check mark: selected icon badge, upgrade banner list */
+  --check-white: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+
+  color-scheme: light;
+}
+#aioa-settings[data-theme="dark"] {
+  --bg: #141417;
+  --surface: #1d1d21;
+  --surface-2: #26262b;
+  --border: #34343b;
+  --border-strong: #4c4c55;
+  --text: #ececf1;
+  --muted: #a3a3ae;
+  --link: #c4a8ff;
+  --accent: #a78bfa;
+  --accent-soft: rgba(167, 139, 250, .12);
+  --focus: #c4a8ff;
+  --btn-primary: #6d28d9;
+  --btn-primary-hover: #5b21b6;
+  --success: #4ade80;
+  --success-soft: rgba(74, 222, 128, .12);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, .12);
+  --danger: #f87171;
+  --shadow: none;
+  color-scheme: dark;
+}
+
+
+/* ===== Element resets =====
+ * Kept from the Framer plugin: they put buttons, inputs, selects, p and a back to
+ * browser defaults inside the settings page, so the rules below look the same in
+ * every host. The Gatsby page is the whole document, so it fills the window.
+ */
+#aioa-settings {
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+#aioa-settings input, #aioa-settings button, #aioa-settings select, #aioa-settings textarea {
+  overflow: visible; text-overflow: clip; flex-shrink: 1; width: auto; height: auto;
+  padding: 0; border: 0; border-radius: 0; background: none; color: inherit; caret-color: auto;
+  font: inherit; white-space: normal; transition: none; user-select: auto;
+}
+#aioa-settings button { display: inline-block; cursor: pointer; }
+#aioa-settings select { appearance: auto; -webkit-appearance: auto; background-image: none; }
+#aioa-settings input:focus, #aioa-settings select:focus { box-shadow: none; }
+#aioa-settings input::placeholder { color: var(--muted); opacity: .75; }
+#aioa-settings input[type="checkbox"], #aioa-settings input[type="radio"] {
+  appearance: auto; -webkit-appearance: auto; padding: 0; border: 0; background: none;
+}
+#aioa-settings input[type="checkbox"]:not(.aioa-switch):checked { background: none; border-color: transparent; }
+#aioa-settings p, #aioa-settings h1, #aioa-settings h2, #aioa-settings h3 { color: inherit; user-select: text; }
+#aioa-settings a { text-decoration: underline; }
+#aioa-settings svg { display: inline-block; }
+
+/* Header buttons */
+#aioa-settings .aioa-header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+
+/* ===== base.css ===== */
+
+/**
+ * All in One Accessibility settings
+ * base.css
+ *
+ * Reset, typography (system font), page layout and the header.
+ */
+/* ---------- Reset ---------- */
+#aioa-settings *, #aioa-settings *::before, #aioa-settings *::after { box-sizing: border-box; }
+#aioa-settings [hidden] { display: none !important; }
+#aioa-settings {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+#aioa-settings h1, #aioa-settings h2, #aioa-settings h3, #aioa-settings p { margin: 0; }
+#aioa-settings a { color: var(--link); }
+#aioa-settings button, #aioa-settings input, #aioa-settings select { font: inherit; color: inherit; }
+#aioa-settings :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Hidden on screen, still read by screen readers */
+#aioa-settings .visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* ---------- Page ---------- */
+#aioa-settings .aioa-page { max-width: 900px; margin: 0 auto; padding: 24px 20px 44px; }
+
+/* ---------- Header ---------- */
+#aioa-settings .aioa-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid var(--border);
+}
+#aioa-settings .aioa-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+#aioa-settings .aioa-logo { width: 48px; height: 48px; flex-shrink: 0; }
+#aioa-settings .aioa-logo-circle { fill: var(--brand); }
+
+/* official logo purple in both themes */
+#aioa-settings .aioa-brand h1 { font-size: 22px; font-weight: 800; letter-spacing: -.01em; line-height: 1.2; }
+#aioa-settings .aioa-brand h1 sup { font-size: .55em; font-weight: 700; }
+#aioa-settings .aioa-brand p { font-size: 13.5px; color: var(--muted); }
+
+/* Theme toggle: moon in light mode, sun in dark mode */
+#aioa-settings .aioa-theme-toggle .i-sun { display: none; }
+#aioa-settings .aioa-theme-toggle[data-mode="dark"] .i-sun { display: block; }
+#aioa-settings .aioa-theme-toggle[data-mode="dark"] .i-moon { display: none; }
+
+
+/* ===== components.css ===== */
+
+/**
+ * All in One Accessibility settings
+ * components.css
+ *
+ * Reusable pieces: buttons, cards, form fields, loading / error states
+ * and toast notifications.
+ */
+/* ---------- Buttons ---------- */
+#aioa-settings .aioa-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: var(--control-h); padding: 0 18px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+  font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer;
+}
+#aioa-settings .aioa-btn:hover { background: var(--surface-2); }
+#aioa-settings .aioa-btn-primary { border-color: var(--btn-primary); background: var(--btn-primary); color: #fff; }
+#aioa-settings .aioa-btn-primary:hover { border-color: var(--btn-primary-hover); background: var(--btn-primary-hover); }
+#aioa-settings .aioa-btn[disabled] { opacity: .7; cursor: progress; }
+
+/* Square button with only an icon (theme toggle) */
+#aioa-settings .aioa-btn-icon { width: var(--control-h); padding: 0; }
+#aioa-settings .aioa-btn-icon svg { width: 20px; height: 20px; }
+
+/* Spinner shown in busy buttons and while loading */
+#aioa-settings .aioa-spinner {
+  width: 18px; height: 18px; flex-shrink: 0; border-radius: 50%;
+  border: 2px solid currentColor; border-right-color: transparent; animation: aioa-spin .7s linear infinite;
+}
+@keyframes aioa-spin { to { transform: rotate(360deg); } }
+
+/* ---------- Cards ---------- */
+#aioa-settings .aioa-card {
+  min-width: 0; padding: 22px; border-radius: var(--radius);
+  background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow);
+}
+#aioa-settings .aioa-card h2 { font-size: 17px; font-weight: 700; }
+#aioa-settings .aioa-desc { margin: 2px 0 18px; font-size: 14px; color: var(--muted); }
+
+/* ---------- Form fields ---------- */
+#aioa-settings .aioa-fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+#aioa-settings .aioa-label { font-weight: 600; }
+#aioa-settings .aioa-hint { margin-top: 7px; font-size: 13.5px; color: var(--muted); }
+#aioa-settings .aioa-error { margin-top: 7px; font-size: 13.5px; color: var(--danger); }
+#aioa-settings .aioa-select {
+  width: 100%; height: var(--control-h); padding: 0 12px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+}
+#aioa-settings .aioa-select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+/* Input with a fixed text before or after it ("#", "https://", "px") */
+#aioa-settings .aioa-affix {
+  display: flex; height: var(--control-h); overflow: hidden; border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong); background: var(--surface);
+}
+#aioa-settings .aioa-affix:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+#aioa-settings .aioa-affix.is-invalid { border-color: var(--danger); }
+#aioa-settings .aioa-affix input { flex: 1; min-width: 0; padding: 0 12px; border: 0; background: transparent; outline: none; }
+#aioa-settings .aioa-affix-text { display: grid; place-items: center; padding: 0 12px; background: var(--surface-2); color: var(--muted); }
+#aioa-settings .aioa-affix-text:first-child { border-right: 1px solid var(--border); }
+#aioa-settings .aioa-affix-text:last-child { border-left: 1px solid var(--border); }
+
+/* Native checkboxes and radios in the brand color */
+#aioa-settings input[type="checkbox"], #aioa-settings input[type="radio"] { width: 18px; height: 18px; margin: 0; flex-shrink: 0; accent-color: var(--accent); }
+#aioa-settings .aioa-check { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 16px; cursor: pointer; }
+
+/* ---------- Loading / error ---------- */
+#aioa-settings .aioa-loading { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 88px 0; color: var(--muted); }
+#aioa-settings .aioa-error-card { display: grid; justify-items: center; gap: 9px; padding: 44px 22px; text-align: center; }
+#aioa-settings .aioa-error-card p { color: var(--muted); }
+
+/* ---------- Toasts ---------- */
+#aioa-settings .aioa-toasts { position: fixed; top: 16px; left: 16px; right: 16px; z-index: 100; display: grid; justify-items: end; gap: 9px; pointer-events: none; }
+#aioa-settings .aioa-toast {
+  pointer-events: auto; display: flex; align-items: flex-start; gap: 11px; width: 100%; max-width: 370px; padding: 14px;
+  border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
+}
+#aioa-settings .aioa-toast.is-leaving { opacity: 0; transition: opacity .2s ease; }
+#aioa-settings .aioa-toast-ic { width: 24px; height: 24px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; color: #fff; }
+#aioa-settings .aioa-toast-ic svg { width: 14px; height: 14px; }
+#aioa-settings .aioa-toast.is-success .aioa-toast-ic { background: #16a34a; }
+#aioa-settings .aioa-toast.is-error .aioa-toast-ic { background: #dc2626; }
+#aioa-settings .aioa-toast-body { flex: 1; min-width: 0; }
+#aioa-settings .aioa-toast-body strong { display: block; font-weight: 600; }
+#aioa-settings .aioa-toast-body p { font-size: 13.5px; color: var(--muted); }
+#aioa-settings .aioa-toast-body a { display: inline-block; margin-top: 4px; font-size: 13.5px; font-weight: 600; }
+#aioa-settings .aioa-toast-close { width: 26px; height: 26px; flex-shrink: 0; display: grid; place-items: center; padding: 0; border: 0; border-radius: 5px; background: none; color: var(--muted); cursor: pointer; }
+#aioa-settings .aioa-toast-close:hover { background: var(--surface-2); color: var(--text); }
+#aioa-settings .aioa-toast-close svg { width: 15px; height: 15px; }
+
+
+/* ===== banners.css ===== */
+
+/**
+ * All in One Accessibility settings
+ * banners.css
+ *
+ * Plan notices above the settings (only one is visible):
+ *   #free_plan_upgrade_block  free plan - purple "Upgrade to Paid Plan" banner + NOTE
+ *   #paid_plan_block          paid plan - "Dashboard"
+ * and the "Widget installed on <domain>" line.
+ */
+/* ---------- Notice ---------- */
+#aioa-settings .aioa-notice {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 14px 24px; padding: 20px 22px;
+  border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow);
+}
+#aioa-settings .aioa-notice-body { flex: 1; min-width: 240px; }
+#aioa-settings .aioa-notice h2 { margin: 7px 0 3px; font-size: 18px; font-weight: 700; }
+#aioa-settings .aioa-notice-body p:last-child { color: var(--muted); }
+#aioa-settings .aioa-notice-action { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+
+/* Small status label: "Paid plan active" */
+#aioa-settings .aioa-tag {
+  display: inline-block; padding: 2px 9px; border-radius: 5px;
+  font-size: 12.5px; font-weight: 600; background: var(--accent-soft); color: var(--accent);
+}
+#aioa-settings .aioa-tag.is-success { background: var(--success-soft); color: var(--success); }
+
+/* ---------- Upgrade banner (free plan) ---------- */
+/* Solid brand purple (no gradient or glows) with a faded figure in the corner */
+#aioa-settings .aioa-upgrade {
+  position: relative; overflow: hidden; isolation: isolate; padding: 23px 26px 18px; border-radius: var(--radius); color: #fff;
+  background: #420083;
+}
+#aioa-settings .aioa-upgrade-watermark { position: absolute; right: -35px; top: -27px; z-index: -1; width: 205px; height: 205px; opacity: .08; pointer-events: none; }
+#aioa-settings .aioa-upgrade-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 18px 24px; }
+#aioa-settings .aioa-upgrade-intro { flex: 1; min-width: 240px; }
+#aioa-settings .aioa-upgrade-intro > p:not(.aioa-upgrade-tag) { color: #e6dbff; }
+#aioa-settings .aioa-upgrade-intro strong { color: #fff; }
+#aioa-settings .aioa-upgrade h2 { margin: 10px 0 3px; font-size: 23px; font-weight: 700; }
+
+/* "Free plan active" label with a green dot */
+#aioa-settings .aioa-upgrade-tag {
+  display: inline-flex; align-items: center; gap: 7px; padding: 2px 9px; border-radius: 5px;
+  font-size: 12.5px; font-weight: 600; background: rgba(255, 255, 255, .14); color: #f0e8ff;
+}
+#aioa-settings .aioa-upgrade-tag i { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; }
+
+/* 190+ languages / 12 profiles */
+#aioa-settings .aioa-upgrade-points { display: flex; flex-wrap: wrap; gap: 5px 20px; margin: 12px 0 0; padding: 0; list-style: none; font-weight: 600; }
+#aioa-settings .aioa-upgrade-points li { display: flex; align-items: center; gap: 7px; }
+#aioa-settings .aioa-upgrade-points li::before {
+  content: ""; width: 18px; height: 18px; flex-shrink: 0; border-radius: 50%;
+  background: rgba(255, 255, 255, .2) var(--check-white) center / 11px no-repeat;
+}
+#aioa-settings .aioa-upgrade-cta { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+#aioa-settings .aioa-upgrade-cta small { font-size: 12.5px; color: #dccbff; }
+#aioa-settings .aioa-btn-white {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; padding: 0 20px;
+  border-radius: var(--radius-sm); background: #fff; color: #420083; font-weight: 700; text-decoration: none; white-space: nowrap;
+}
+#aioa-settings .aioa-btn-white:hover { background: #f3eefa; }
+#aioa-settings .aioa-btn-white svg { width: 17px; height: 17px; }
+#aioa-settings .aioa-upgrade-note { margin-top: 16px; padding-top: 13px; border-top: 1px solid rgba(255, 255, 255, .16); font-size: 13.5px; color: #d3c1f3; }
+#aioa-settings .aioa-upgrade-note b { color: #fff; }
+
+/* ---------- Site line ---------- */
+/* Dot and text on one row; a long domain wraps inside the text */
+#aioa-settings .aioa-site { display: flex; align-items: flex-start; gap: 9px; margin: 14px 2px 0; color: var(--muted); }
+#aioa-settings .aioa-site strong { color: var(--text); font-weight: 600; word-break: break-all; }
+#aioa-settings .aioa-site-dot { width: 9px; height: 9px; flex-shrink: 0; margin-top: 7px; border-radius: 50%; background: var(--success); }
+#aioa-settings #site-text { min-width: 0; }
+
+
+/* ===== settings.css ===== */
+
+/**
+ * All in One Accessibility settings
+ * settings.css
+ *
+ * Settings sections: color, widget size, widget position, icon type,
+ * icon size and the save bar.
+ */
+/* ---------- Layout ---------- */
+#aioa-settings .aioa-form { display: grid; gap: 18px; margin-top: 18px; }
+#aioa-settings .aioa-columns { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 18px; }
+
+/* Radio that is hidden but still focusable; its label shows the choice (icon options) */
+#aioa-settings .aioa-radio { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+
+/* Bordered option with a visible native radio (widget size) */
+#aioa-settings .aioa-choice {
+  display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer;
+  border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface);
+}
+#aioa-settings .aioa-choice:hover { border-color: var(--border-strong); }
+#aioa-settings .aioa-choice:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+
+/* ---------- Widget color ---------- */
+/* Title on the left, "Live preview" chip on the right */
+#aioa-settings .aioa-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+#aioa-settings .aioa-live {
+  display: flex; align-items: center; gap: 9px; flex-shrink: 0; padding: 5px 14px 5px 5px;
+  border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2);
+}
+#aioa-settings .aioa-live-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: var(--widget-color); }
+#aioa-settings .aioa-live-icon img { width: 28px; height: 28px; object-fit: contain; }
+#aioa-settings .aioa-live-text { font-size: 11.5px; font-weight: 600; line-height: 1.2; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+#aioa-settings .aioa-color-row { display: flex; align-items: center; gap: 10px; }
+#aioa-settings .aioa-swatch {
+  width: var(--control-h); height: var(--control-h); flex-shrink: 0; padding: 3px; cursor: pointer;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface);
+}
+#aioa-settings .aioa-swatch::-webkit-color-swatch-wrapper { padding: 0; }
+#aioa-settings .aioa-swatch::-webkit-color-swatch { border: 0; border-radius: 4px; }
+#aioa-settings .aioa-swatch::-moz-color-swatch { border: 0; border-radius: 4px; }
+#aioa-settings .aioa-hex { flex: 1; min-width: 0; max-width: 220px; }
+#aioa-settings .aioa-hex input { text-transform: uppercase; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+/* Preset colors; the selected one gets a ring */
+#aioa-settings .aioa-presets { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+#aioa-settings .aioa-preset {
+  width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: var(--c); box-shadow: inset 0 0 0 1px rgba(128, 128, 128, .35);
+}
+#aioa-settings .aioa-preset[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--c); }
+
+/* ---------- Widget size ---------- */
+#aioa-settings .aioa-size-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+#aioa-settings .aioa-size-choice { flex-direction: column; align-items: stretch; gap: 12px; padding: 14px; }
+#aioa-settings .aioa-choice-text { display: flex; align-items: center; gap: 9px; font-weight: 600; }
+
+/* Outline of the open widget panel: same height, the oversize panel is wider (3 columns) */
+#aioa-settings .aioa-panel {
+  align-self: center; display: flex; flex-direction: column; gap: 5px; height: 90px; padding-bottom: 5px;
+  overflow: hidden; border: 1px solid var(--border-strong); border-radius: 5px; background: var(--surface);
+}
+#aioa-settings .aioa-panel.is-regular { width: 58px; }
+#aioa-settings .aioa-panel.is-over { width: 84px; }
+#aioa-settings .aioa-panel-head { flex-shrink: 0; height: 12px; background: var(--widget-color); }
+#aioa-settings .aioa-panel-grid { display: grid; gap: 3px; padding: 0 5px; }
+#aioa-settings .is-regular .aioa-panel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#aioa-settings .is-over .aioa-panel-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#aioa-settings .aioa-panel-grid i { aspect-ratio: 1.2; border-radius: 2px; border: 1px solid var(--border); background: var(--surface-2); }
+
+/* ---------- Widget position ---------- */
+#aioa-settings .aioa-pos-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+#aioa-settings .aioa-pos-option { position: relative; min-width: 0; }
+#aioa-settings .aioa-pos-label {
+  display: flex; align-items: center; gap: 12px; height: 100%; min-height: 60px; padding: 9px 14px; cursor: pointer;
+  border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); font-weight: 600;
+}
+#aioa-settings .aioa-pos-label:hover { border-color: var(--border-strong); }
+#aioa-settings .aioa-radio:checked + .aioa-pos-label { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+#aioa-settings .aioa-radio:focus-visible + .aioa-pos-label { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Small screen with a dot where the icon goes (--gx / --gy: 0, .5 or 1) */
+#aioa-settings .aioa-glyph { position: relative; flex-shrink: 0; width: 28px; height: 20px; border: 1.5px solid currentColor; border-radius: 5px; opacity: .5; }
+#aioa-settings .aioa-glyph i {
+  position: absolute; width: 7px; height: 7px; border-radius: 50%; background: currentColor;
+  left: calc(2px + var(--gx) * (100% - 11px)); top: calc(2px + var(--gy) * (100% - 11px));
+}
+#aioa-settings .aioa-radio:checked + .aioa-pos-label .aioa-glyph { opacity: 1; }
+
+/* Center cell: mini website. "Your website" sits in its browser bar, so the
+   icon below can move to any of the 8 positions without covering the text. */
+#aioa-settings .aioa-pos-center {
+  position: relative; overflow: hidden; min-height: 60px; color: var(--muted);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface-2);
+}
+#aioa-settings .aioa-mini-label {
+  position: absolute; top: 0; left: 0; right: 0; height: 15px; overflow: hidden; white-space: nowrap;
+  background: var(--border); font-size: 10.5px; line-height: 15px; text-align: center;
+}
+
+/* 24px button, 6px from the sides, between the browser bar (15px) and the bottom edge (4px gaps) */
+#aioa-settings .aioa-mini-widget {
+  position: absolute; z-index: 1; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--widget-color); box-shadow: 0 2px 4px rgba(0, 0, 0, .3);
+  left: calc(6px + var(--gx) * (100% - 36px)); top: calc(19px + var(--gy) * (100% - 47px));
+  transition: left .3s ease, top .3s ease;
+}
+#aioa-settings .aioa-mini-widget img { display: block; width: 16px; height: 16px; object-fit: contain; }
+
+/* Exact offsets / exact size */
+#aioa-settings .aioa-subpanel { display: grid; gap: 12px; padding: 16px; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--border); }
+#aioa-settings .aioa-subpanel .aioa-hint { margin-top: 0; }
+#aioa-settings .aioa-offset-row { display: grid; grid-template-columns: 105px 140px minmax(0, 175px); align-items: center; gap: 10px; }
+#aioa-settings .aioa-size-input { max-width: 170px; }
+
+/* ---------- Icon type and icon size ---------- */
+/* Each icon is shown as the real widget button: a circle in the widget color */
+#aioa-settings .aioa-icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 12px; }
+#aioa-settings .aioa-icon-option { position: relative; }
+#aioa-settings .aioa-icon-label { display: grid; justify-items: center; gap: 7px; cursor: pointer; }
+#aioa-settings .aioa-icon { position: relative; display: grid; place-items: center; width: 60px; aspect-ratio: 1; border-radius: 50%; background: var(--widget-color); }
+#aioa-settings .aioa-icon img { width: 62%; height: 62%; object-fit: contain; pointer-events: none; }
+#aioa-settings .aioa-radio:checked + .aioa-icon-label .aioa-icon { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--accent); }
+
+/* Check badge on the selected icon so it is easy to spot */
+#aioa-settings .aioa-radio:checked + .aioa-icon-label .aioa-icon::after {
+  content: ""; position: absolute; top: -6px; right: -6px; width: 21px; height: 21px; border-radius: 50%;
+  background: var(--btn-primary) var(--check-white) center / 12px no-repeat; box-shadow: 0 0 0 2px var(--surface);
+}
+#aioa-settings .aioa-radio:focus-visible + .aioa-icon-label .aioa-icon { outline: 2px solid var(--focus); outline-offset: 7px; }
+#aioa-settings .aioa-icon-caption { font-size: 13.5px; color: var(--muted); }
+#aioa-settings .aioa-radio:checked + .aioa-icon-label .aioa-icon-caption { color: var(--text); font-weight: 600; }
+
+/* Icon size: each circle at its own diameter (--d, set in AppearanceTab.tsx), bottoms aligned */
+#aioa-settings .aioa-size-row { --scale: 1; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 22px; }
+#aioa-settings .aioa-size-row .aioa-icon { width: calc(var(--d) * var(--scale)); }
+
+/* ---------- Save bar ---------- */
+#aioa-settings .aioa-savebar {
+  position: sticky; bottom: 14px; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 12px 14px 12px 20px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .08);
+}
+#aioa-settings .aioa-save-state { display: flex; align-items: center; gap: 9px; font-weight: 500; color: var(--muted); }
+#aioa-settings .aioa-save-state i { width: 9px; height: 9px; flex-shrink: 0; border-radius: 50%; background: var(--success); }
+#aioa-settings .aioa-savebar.is-dirty .aioa-save-state { color: var(--text); }
+#aioa-settings .aioa-savebar.is-dirty .aioa-save-state i { background: #d97706; }
+#aioa-settings .aioa-after-note { font-size: 13.5px; color: var(--muted); text-align: center; }
+
+
+/* ===== tabs.css ===== */
+
+/**
+ * All in One Accessibility settings
+ * tabs.css
+ *
+ * The tab row, the tab panels and the free plan lock: blurred tab content with
+ * the "Upgrade to Paid Plan" card on top (LockOverlay in components.tsx).
+ */
+/* ---------- Tabs ---------- */
+/* Three equal tabs in a white bar; the open tab is filled with the brand purple */
+#aioa-settings .aioa-tabs {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 22px; padding: 5px;
+  border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow);
+}
+#aioa-settings .aioa-tab {
+  display: flex; align-items: center; justify-content: center; gap: 9px; min-width: 0; min-height: var(--control-h); padding: 6px 12px;
+  border: 0; border-radius: var(--radius-sm); background: none; color: var(--muted); font-weight: 600; text-align: center; cursor: pointer;
+}
+#aioa-settings .aioa-tab:hover { background: var(--surface-2); color: var(--text); }
+#aioa-settings .aioa-tab[aria-selected="true"] { background: var(--btn-primary); color: #fff; }
+
+/* Small lock on the paid tabs while the plan is free */
+#aioa-settings .aioa-tab-lock { display: inline-grid; place-items: center; width: 20px; height: 20px; flex-shrink: 0; border-radius: 50%; background: var(--warning-soft); color: var(--warning); }
+#aioa-settings .aioa-tab-lock svg { width: 12px; height: 12px; }
+#aioa-settings .aioa-tab[aria-selected="true"] .aioa-tab-lock { background: rgba(255, 255, 255, .2); color: #fff; }
+
+/* ---------- Panels ---------- */
+#aioa-settings .aioa-tabpanel, #aioa-settings .aioa-stack { display: grid; gap: 18px; min-width: 0; }
+#aioa-settings .aioa-tabpanel:focus-visible { outline-offset: 6px; border-radius: var(--radius); }
+
+/* Wrapper of the save bar (hidden on tabs with nothing to save, see SettingsPage.tsx). No box of its own,
+   so the bar stays sticky across the whole form. */
+#aioa-settings #save-area { display: contents; }
+
+/* ---------- Free plan lock ---------- */
+#aioa-settings .aioa-lockable { position: relative; }
+#aioa-settings .aioa-lockable.is-locked .aioa-lock-content { filter: blur(5px); opacity: .6; pointer-events: none; user-select: none; }
+
+/* Overlay over the whole tab; the card stays in view while the tab scrolls */
+#aioa-settings .aioa-lock { position: absolute; inset: 0; z-index: 5; padding: 64px 16px 16px; }
+#aioa-settings .aioa-lock.is-center { display: grid; place-items: center; padding: 16px; }
+#aioa-settings .aioa-lock-card {
+  position: sticky; top: 96px; display: grid; justify-items: center; gap: 14px; max-width: 520px; margin: 0 auto; padding: 28px 28px 26px;
+  text-align: center; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .14);
+}
+#aioa-settings .aioa-lock-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
+#aioa-settings .aioa-lock-icon svg { width: 20px; height: 20px; }
+#aioa-settings .aioa-lock-text { font-size: 19px; font-weight: 700; line-height: 1.35; }
+
+
+/* ===== paid.css ===== */
+
+/**
+ * All in One Accessibility settings
+ * paid.css
+ *
+ * Paid Features tab: widget position for mobile (the desktop position grid
+ * with phone glyphs), link fields with an icon title and switches.
+ */
+/* ---------- Link fields ---------- */
+/* Card title with a purple icon tile; the title is also the field label */
+#aioa-settings .aioa-feature-title { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 17px; font-weight: 700; }
+#aioa-settings .aioa-feature-title label { cursor: pointer; }
+#aioa-settings .aioa-feature-icon { display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; border-radius: var(--radius-sm); background: var(--btn-primary); color: #fff; }
+#aioa-settings .aioa-feature-icon svg { width: 18px; height: 18px; }
+
+/* Link icon inside the field */
+#aioa-settings .aioa-affix-icon { display: grid; place-items: center; padding-left: 13px; color: var(--muted); }
+#aioa-settings .aioa-affix-icon svg { width: 18px; height: 18px; }
+#aioa-settings .aioa-link-input input { padding-left: 10px; }
+
+/* ---------- Switches ---------- */
+#aioa-settings .aioa-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+#aioa-settings .aioa-toggle-card { display: flex; align-items: center; gap: 14px; padding: 18px 22px; font-weight: 600; cursor: pointer; }
+#aioa-settings .aioa-toggle-card:hover { border-color: var(--border-strong); }
+
+/* Native checkbox drawn as a switch (role="switch" in the markup) */
+#aioa-settings input[type="checkbox"].aioa-switch {
+  -webkit-appearance: none; appearance: none; position: relative; width: 42px; height: 24px; margin: 0; flex-shrink: 0;
+  border-radius: 999px; background: var(--border-strong); cursor: pointer; transition: background-color .15s ease;
+}
+#aioa-settings .aioa-switch::before {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .3); transition: transform .15s ease;
+}
+#aioa-settings input[type="checkbox"].aioa-switch:checked { background: var(--btn-primary); }
+#aioa-settings .aioa-switch:checked::before { transform: translateX(18px); }
+@media (forced-colors: active) {#aioa-settings input[type="checkbox"].aioa-switch { border: 1px solid CanvasText; }
+#aioa-settings .aioa-switch::before { background: CanvasText; }
+#aioa-settings input[type="checkbox"].aioa-switch:checked { background: Highlight; }
+
+}
+
+/* ---------- Widget position for mobile ---------- */
+#aioa-settings .aioa-switch-head { display: flex; align-items: center; gap: 14px; }
+#aioa-settings .aioa-switch-head h2 label { cursor: pointer; }
+#aioa-settings #mobile-position-body { margin-top: 18px; }
+
+/* Same grid as the desktop position (settings.css); the glyphs are phone shaped */
+#aioa-settings .aioa-glyph.is-phone { width: 16px; height: 24px; border-radius: 4px; }
+
+
+/* ===== score.css ===== */
+
+/**
+ * All in One Accessibility settings
+ * score.css
+ *
+ * Accessibility Score card: status, score ring and three figures.
+ * The level (data-level on .aioa-score) sets the ring and status color:
+ *   compliant - green, semi - amber, not - red
+ */
+#aioa-settings .aioa-score { --level: var(--success); }
+#aioa-settings .aioa-score[data-level="semi"] { --level: var(--warning); }
+#aioa-settings .aioa-score[data-level="not"] { --level: var(--danger); }
+#aioa-settings .aioa-score-head h2 { font-size: 18px; }
+#aioa-settings .aioa-score-status { margin-top: 2px; font-weight: 700; color: var(--level); }
+#aioa-settings .aioa-score-body { display: flex; align-items: center; gap: 28px; margin-top: 18px; }
+
+/* Score ring: the bar covers --p of 100 (pathLength), starting at the top */
+#aioa-settings .aioa-donut { position: relative; width: 124px; height: 124px; flex-shrink: 0; }
+#aioa-settings .aioa-donut svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+#aioa-settings .aioa-donut circle { fill: none; stroke-width: 13; }
+#aioa-settings .aioa-donut-track { stroke: var(--border); }
+#aioa-settings .aioa-donut-bar { stroke: var(--level); stroke-dasharray: var(--p) 100; transition: stroke-dasharray .6s ease; }
+#aioa-settings .aioa-donut-value { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 1px; }
+#aioa-settings .aioa-donut-value b { font-size: 30px; font-weight: 800; line-height: 1; }
+#aioa-settings .aioa-donut-value small { margin-top: 8px; font-size: 14px; font-weight: 700; }
+
+/* Three figures with thin dividers */
+#aioa-settings .aioa-score-stats { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#aioa-settings .aioa-stat { min-width: 0; padding: 2px 18px; border-left: 1px solid var(--border); }
+#aioa-settings .aioa-stat:first-child { padding-left: 0; border-left: 0; }
+#aioa-settings .aioa-stat-value { font-size: 26px; font-weight: 800; line-height: 1.15; }
+#aioa-settings .aioa-stat-label { margin-top: 3px; font-size: 13.5px; font-weight: 600; line-height: 1.3; }
+#aioa-settings .aioa-stat-count { margin-top: 6px; font-size: 13.5px; color: var(--muted); }
+
+/* Last scan + PDF report */
+#aioa-settings .aioa-score-foot {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; margin-top: 18px; padding-top: 14px;
+  border-top: 1px solid var(--border); font-size: 13.5px; color: var(--muted);
+}
+#aioa-settings .aioa-score-foot a { font-weight: 600; }
+
+
+/* ===== responsive.css ===== */
+
+/**
+ * All in One Accessibility settings
+ * responsive.css
+ *
+ * Tablet (<= 720px) and phone (<= 600px) overrides, and reduced motion.
+ */
+@media (max-width: 720px) {#aioa-settings .aioa-columns, #aioa-settings .aioa-pair { grid-template-columns: 1fr; }
+
+}
+@media (max-width: 600px) {#aioa-settings .aioa-page { padding: 16px 16px 36px; }
+#aioa-settings .aioa-logo { width: 42px; height: 42px; }
+#aioa-settings .aioa-brand h1 { font-size: 18px; }
+#aioa-settings .aioa-card { padding: 18px; }
+#aioa-settings .aioa-notice { padding: 18px; }
+
+/* Full width buttons in the notices */
+#aioa-settings .aioa-notice-action { width: 100%; }
+#aioa-settings .aioa-notice-action .aioa-btn { width: 100%; }
+#aioa-settings .aioa-upgrade { padding: 18px 18px 16px; }
+#aioa-settings .aioa-upgrade h2 { font-size: 21px; }
+#aioa-settings .aioa-upgrade-cta, #aioa-settings .aioa-btn-white { width: 100%; }
+
+/* Position options: glyph above the label */
+#aioa-settings .aioa-pos-label { flex-direction: column; justify-content: center; gap: 5px; padding: 9px 4px; font-size: 13px; text-align: center; }
+
+/* Live preview chip: icon only */
+#aioa-settings .aioa-live { padding: 4px; }
+#aioa-settings .aioa-live-text { display: none; }
+#aioa-settings .aioa-offset-row { grid-template-columns: 1fr 1fr; }
+#aioa-settings .aioa-offset-row .aioa-label { grid-column: 1 / -1; }
+#aioa-settings .aioa-icon-grid { grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 10px; }
+#aioa-settings .aioa-icon-grid .aioa-icon { width: 48px; }
+
+/* Icon sizes: keep all five on one row (the "Extra small" caption is wider than its circle) */
+#aioa-settings .aioa-size-row { --scale: .7; gap: 12px 10px; }
+#aioa-settings .aioa-size-row .aioa-icon-caption { font-size: 12.5px; }
+
+/* Tabs: labels may wrap to two lines, lock in the corner */
+#aioa-settings .aioa-tabs { gap: 4px; padding: 4px; }
+#aioa-settings .aioa-tab { position: relative; min-height: 54px; padding: 8px 6px; font-size: 13px; line-height: 1.25; }
+#aioa-settings .aioa-tab-lock { position: absolute; top: 4px; right: 4px; width: 18px; height: 18px; }
+
+/* Paid Features */
+#aioa-settings .aioa-feature-title { font-size: 16px; }
+#aioa-settings .aioa-toggle-card { padding: 16px 18px; }
+
+/* Lock card */
+#aioa-settings .aioa-lock { padding: 40px 10px 10px; }
+#aioa-settings .aioa-lock-card { padding: 22px 18px; }
+#aioa-settings .aioa-lock-text { font-size: 17px; }
+
+/* Score: ring above the three figures */
+#aioa-settings .aioa-score-body { flex-direction: column; gap: 20px; }
+#aioa-settings .aioa-score-stats { width: 100%; }
+#aioa-settings .aioa-stat { padding: 0 10px; }
+#aioa-settings .aioa-stat-value { font-size: 20px; }
+#aioa-settings .aioa-stat-label, #aioa-settings .aioa-stat-count { font-size: 12.5px; }
+
+}
+@media (max-width: 420px) {#aioa-settings .aioa-size-row { justify-content: space-between; column-gap: 6px; }
+
+}
+@media (prefers-reduced-motion: reduce) {#aioa-settings *, #aioa-settings *::before, #aioa-settings *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+
+}
+
+
+
+/* ===== gatsby.css =====
+ * Gatsby plugin only: the "Enable" step, the setup card (no domain in gatsby-config)
+ * and the ignored-options warning.
+ */
+#aioa-settings .aioa-consent, #aioa-settings .aioa-setup, #aioa-settings .aioa-warn { margin-bottom: 18px; }
+#aioa-settings .aioa-consent > p, #aioa-settings .aioa-setup > p { margin-top: 12px; }
+#aioa-settings .aioa-consent > .aioa-desc, #aioa-settings .aioa-setup > .aioa-desc { margin-top: 4px; }
+#aioa-settings .aioa-facts { display: grid; gap: 0; margin: 4px 0 0; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+#aioa-settings .aioa-facts > div { display: grid; grid-template-columns: 140px 1fr; gap: 12px; padding: 12px 14px; }
+#aioa-settings .aioa-facts > div + div { border-top: 1px solid var(--border); }
+#aioa-settings .aioa-facts dt { font-weight: 600; }
+#aioa-settings .aioa-facts dd { margin: 0; min-width: 0; }
+#aioa-settings .aioa-facts .aioa-hint { display: block; margin-top: 3px; }
+#aioa-settings code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+#aioa-settings .aioa-code { display: block; overflow-wrap: anywhere; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--surface-2); }
+#aioa-settings .aioa-pre { margin: 14px 0 0; padding: 14px 16px; overflow-x: auto; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--border); font-size: 13.5px; line-height: 1.5; }
+#aioa-settings .aioa-list, #aioa-settings .aioa-warn ul { margin: 8px 0 0; padding-left: 20px; }
+#aioa-settings .aioa-list li + li, #aioa-settings .aioa-warn li + li { margin-top: 6px; }
+#aioa-settings .aioa-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+#aioa-settings .aioa-warn { border-color: var(--warning); background: var(--warning-soft); }
+#aioa-settings .aioa-warn h2 { color: var(--warning); }
+@media (max-width: 600px) {
+  #aioa-settings .aioa-facts > div { grid-template-columns: 1fr; gap: 4px; }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "gatsby-plugin-all-in-one-accessibility-settings",
+  "private": true,
+  "version": "1.1.0",
+  "description": "Source of the settings page served by gatsby-plugin-all-in-one-accessibility on gatsby develop. Builds into ../settings.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react-swc": "^3.11.0",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
+  }
+}

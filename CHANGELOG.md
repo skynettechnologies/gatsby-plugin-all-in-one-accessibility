@@ -1,92 +1,35 @@
-## 5.0.0
-- BREAKING CHANGE: The `options` now support more complex things, and some thing are renamed. Please check out all of the options in the `README`.
+# Changelog
 
-## 4.0.3
-- Ensure that cb is a function before calling it. https://github.com/benjaminhoffman/gatsby-plugin-segment-js/pull/57
+All notable changes to the All in One Accessibility® Gatsby plugin (`gatsby-plugin-all-in-one-accessibility`).
 
-## 4.0.2
-- Fix syntax error in delayed loader code. https://github.com/benjaminhoffman/gatsby-plugin-segment-js/pull/56
+## [1.1.0]
 
-## 4.0.1
-- Better idempotency. https://github.com/benjaminhoffman/gatsby-plugin-segment-js/pull/54
+A rewrite. Sites using 1.0.x options keep working without changes (see **Compatibility** below).
 
-## 4.0.0
+### Added
 
-- Add `includeTitleInPageCall` option, and set it to `true` by default. Strictly speaking, this was a "breaking change", hence the new major version.
-- Fix bug where `analytics.page()` would be called twice.
+- **Widget settings page on `gatsby develop`.** Open `http://localhost:8000/__aioa/` while `gatsby develop` runs. It is the same settings page as the Framer plugin and the PHP / TypeScript versions, with the same three tabs: **Appearance Design** (color, widget size, position, icon type, icon size), **Paid Features** (mobile position, custom links, widget behavior switches) and **Accessibility Score** (scan results), the free and paid plan banners, validation, the Dashboard button and a light / dark theme. It is a prebuilt static app that calls the Skynet Technologies API from the browser; the plugin's Node code only serves its files and the site's domain. Nothing is added to `gatsby build` output. Turn it off with `settingsPage: false`.
+- **Explicit consent before anything is sent.** The first visit to the settings page shows the site's domain, where it came from in gatsby-config, the data region and the widget script, and states what **Enable** sends and to whom. A free widget account (`add-user-domain`) is created only after **Enable**, only when `widget-settings` has no record of the domain, and only once per 10 minutes. Later visits load the settings without registering.
+- **`websiteUrl` option**, defaulting to `siteMetadata.siteUrl`: the live site's domain the settings page manages. URLs are reduced to their hostname; `localhost` and IP addresses are refused.
+- **`region` option** (`"global"` or `"eu"`): serves the widget from `www.skynettechnologies.com` or `eu.skynettechnologies.com`, and is the data region of a new account (`no_required_eu`). No geolocation service is used.
+- **`loadStrategy` option**: `"idle"` (default) adds the widget after Gatsby's first render, when the browser is idle; `"delay"` adds it `delay` ms later (default 5000); `"head"` writes a deferred tag into every page's `<head>` at build time.
+- **`includeInDevelopment` option** to keep the widget off `gatsby develop`.
+- **Option validation** with `pluginOptionsSchema`. Values of the 1.0.x options that cannot be used are ignored with a warning at startup, and listed on the settings page, instead of being written into the page.
+- Unit tests for the script URL and option handling (`npm test`).
 
-## 3.7.2
+### Changed
 
-- Updated `gatsby` peer dependency to support `^2 || ^3 || ^4 || ^5` https://github.com/benjaminhoffman/gatsby-plugin-segment-js/pull/52
+- **The widget is added with a `<script id="aioa-adawidget" src="…">` tag**, found by its id so it is never added twice and survives client-side navigation. 1.0.x wrote an inline script into every page that built the URL by string concatenation, so option values ended up in executable code.
+- **The widget loads after hydration by default** (`loadStrategy: "idle"`), so it no longer competes with the page's own scripts or changes the page before React hydrates it. Use `loadStrategy: "head"` for the earliest load.
+- Default widget color and position in the script URL are `#420083` and `bottom_right`, as in the other platform plugins (1.0.x: `#cba123`, `bottom_right`, big icon type 1).
+- `main` is `index.js`; the package ships only the plugin files, the built settings page and this changelog.
+- README rewritten for Gatsby (it referred to an admin panel that Gatsby does not have).
 
-## 3.7.1
+### Removed
 
-- Updated `gatsby` peer dependency to support `^2 || ^3 || ^4` https://github.com/benjaminhoffman/gatsby-plugin-segment-js/pull/43
+- `gatsby-browsers.js` (misspelled, so Gatsby never loaded it) and the CHANGELOG entries, both left over from `gatsby-plugin-segment-js`.
 
-## 3.7.0
+### Compatibility
 
-- Updated default snippet to `4.13.2`
-- Added `customSnippet` option to allow for providing arbitrary snippet code
-- Decreased NPM package size
-- Some small optimizations
-- Added linting for developers
-
-- Added correct peer dependencies(thanks @LekoArts) and updated readme to show correct usage of analytics.load(thanks @seankovacs)
-
-## 3.6.1
-
-- Added correct peer dependencies(thanks @LekoArts) and updated readme to show correct usage of analytics.load(thanks @seankovacs)
-
-## 3.6.0
-
-- Added `trackPageDelay` option that allows specifying the amount of time to wait before calling `trackPage`. Thanks to @sreucherand!
-
-## 3.5.0
-
-- Added `addSourceMiddleware`, `addIntegrationMiddleware`, `setAnonymousId`, and `addDestinationMiddleware` methods to Segment snippet
-
-## 3.4.0
-
-- Adds `manualLoad` plugin option to allow users to manually load Segment snippet, e.g. waiting for a user to opt into being tracked for GDPR
-
-## 3.3.1
-
-- Send `document.title` with page tracking events for enhanced event data
-
-## 3.3.0
-
-- Adds a 50ms delay to page tracking calls to prevent erroneously sending duplicate page events
-
-## 3.2.1
-
-- Delete package-lock.json
-
-## 3.2.0
-
-- Bug: Built files not uploaded to npm
-
-## 3.1.1
-
-- Updated README.md
-
-## 3.1.0
-
-- NEW FEATURE: we've added one new feature with two options: `delayLoad` and its friend `delayLoadTime`. When the former is set to true, we will delay loading Segment `delayLoadTime` seconds _after_ either a route change or user page scroll, whichever comes first. This functionality was built to help with SEO, UX, etc by preventing Segment from increasing your TTI.
-
-## 3.0.0
-
-- BREAKING CHANGE: you must now explicitly pass `trackPage: true` in your `gatsby-config.js` file if you want us to automatically track pageviews
-
-- BREAKING CHANGE: previously we would only fire `analytics.page()` on the initial page load. But now we will invoke it on each route transition. See README for more details.
-
-- Added example dir
-
-- Expanded README.md and adds CHANGELOG.md
-
-## 2.1.2
-
-- Bumps Segment snippet from 4.0.0 to 4.1.0
-
-## 2.0.0
-
-- Basic version working
+- `licenseKey`, `colorcode`, `position`, `iconType`, `iconSize` and `host` from 1.0.x are still accepted and passed to the widget script in the 1.0.x format (`?colorcode=#<hex>&token=<licenseKey>&position=<position>.<iconType>.<iconSize>`). `host` takes precedence over `region`; prefer `region`.
+- Gatsby 2 to 5 stay in the peer range. Tested on Gatsby 5.
